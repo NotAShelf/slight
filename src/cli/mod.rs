@@ -274,3 +274,6 @@ fn parse_duration(value: &str) -> Result<Duration, String> {
 
     Ok(Duration::from_secs_f64(num))
 }
+
+#[cfg(test)]
+mod tests;
