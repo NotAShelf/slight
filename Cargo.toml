@@ -2,20 +2,22 @@
 name = "slight"
 description = "Backlight and LED devices control for Linux."
 homepage = "https://github.com/spikespaz/slight"
-version = "0.1.0"
-edition = "2021"
+version = "0.1.1"
+edition = "2024"
 license = "MIT"
 keywords = ["backlight", "brightness"]
 categories = ["command-line-utilities"]
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [dependencies]
-argh = "0.1.10"
-derive_more = "0.99.17"
-once_cell = "1.17.0"
-strum = { version = "0.24.1", features = ["derive"] }
-thiserror = "1.0.38"
+argh = "0.1.13"
+derive_more = { version = "2.0.1", features = ["full"] }
+once_cell = "1.21.3"
+strum = { version = "0.27.2", features = ["derive"] }
+thiserror = "2.0.16"
+
+[dev-dependencies]
+tempfile = "3.8"
 
 [profile.release]
 strip = true
