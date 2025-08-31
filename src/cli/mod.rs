@@ -11,7 +11,10 @@ pub enum ParseError {
     #[error("invalid percentage value '{value}': must be between 0 and 100")]
     InvalidPercentage { value: String },
     #[error("invalid absolute value '{value}': {source}")]
-    InvalidAbsolute { value: String, source: ParseIntError },
+    InvalidAbsolute {
+        value: String,
+        source: ParseIntError,
+    },
     #[error("invalid duration '{value}': {reason}")]
     InvalidDuration { value: String, reason: String },
     #[error("conflicting flags: cannot use both --increase (-I) and --decrease (-D) together")]
@@ -173,11 +176,12 @@ impl FromStr for Value {
 
         if trimmed.ends_with('%') {
             let percent_str = &trimmed[0..trimmed.len() - 1];
-            let percent = percent_str.parse::<f32>().map_err(|_| {
-                ParseError::InvalidPercentage {
-                    value: value.to_string(),
-                }
-            })?;
+            let percent =
+                percent_str
+                    .parse::<f32>()
+                    .map_err(|_| ParseError::InvalidPercentage {
+                        value: value.to_string(),
+                    })?;
 
             if !(0.0..=100.0).contains(&percent) {
                 return Err(ParseError::InvalidPercentage {
@@ -187,12 +191,12 @@ impl FromStr for Value {
 
             Ok(Self::Percent(percent / 100.0))
         } else {
-            let absolute = trimmed.parse::<u32>().map_err(|e| {
-                ParseError::InvalidAbsolute {
+            let absolute = trimmed
+                .parse::<u32>()
+                .map_err(|e| ParseError::InvalidAbsolute {
                     value: value.to_string(),
                     source: e,
-                }
-            })?;
+                })?;
             Ok(Self::Absolute(absolute))
         }
     }
@@ -214,11 +218,9 @@ impl FromStr for DurationWrapper {
             });
         }
 
-        let duration = parse_duration(trimmed).map_err(|reason| {
-            ParseError::InvalidDuration {
-                value: value.to_string(),
-                reason,
-            }
+        let duration = parse_duration(trimmed).map_err(|reason| ParseError::InvalidDuration {
+            value: value.to_string(),
+            reason,
         })?;
 
         if duration.is_zero() {

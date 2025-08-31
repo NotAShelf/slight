@@ -1,6 +1,7 @@
-use super::*;
 use std::path::PathBuf;
 use std::time::Duration;
+
+use super::*;
 
 #[test]
 fn test_value_parsing_valid_percentages() {
@@ -50,16 +51,46 @@ fn test_value_parsing_whitespace() {
 
 #[test]
 fn test_duration_parsing_valid() {
-    assert_eq!("1s".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(1));
-    assert_eq!("500ms".parse::<DurationWrapper>().unwrap().0, Duration::from_millis(500));
-    assert_eq!("1000ms".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(1));
-    assert_eq!("2.5s".parse::<DurationWrapper>().unwrap().0, Duration::from_secs_f64(2.5));
-    assert_eq!("1m".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(60));
-    assert_eq!("2m".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(120));
-    assert_eq!("10ds".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(1));
-    assert_eq!("5".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(5));
-    assert_eq!("0.1s".parse::<DurationWrapper>().unwrap().0, Duration::from_millis(100));
-    assert_eq!("0.5".parse::<DurationWrapper>().unwrap().0, Duration::from_millis(500));
+    assert_eq!(
+        "1s".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(1)
+    );
+    assert_eq!(
+        "500ms".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_millis(500)
+    );
+    assert_eq!(
+        "1000ms".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(1)
+    );
+    assert_eq!(
+        "2.5s".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs_f64(2.5)
+    );
+    assert_eq!(
+        "1m".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(60)
+    );
+    assert_eq!(
+        "2m".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(120)
+    );
+    assert_eq!(
+        "10ds".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(1)
+    );
+    assert_eq!(
+        "5".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(5)
+    );
+    assert_eq!(
+        "0.1s".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_millis(100)
+    );
+    assert_eq!(
+        "0.5".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_millis(500)
+    );
 }
 
 #[test]
@@ -80,8 +111,14 @@ fn test_duration_parsing_invalid() {
 
 #[test]
 fn test_duration_parsing_whitespace() {
-    assert_eq!(" 1s ".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(1));
-    assert_eq!("\t500ms\n".parse::<DurationWrapper>().unwrap().0, Duration::from_millis(500));
+    assert_eq!(
+        " 1s ".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(1)
+    );
+    assert_eq!(
+        "\t500ms\n".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_millis(500)
+    );
 }
 
 #[test]
@@ -92,7 +129,10 @@ fn test_action_set_validate_conflicting_flags() {
         decrease: true,
         duration: None,
     };
-    assert!(matches!(action.validate(), Err(ParseError::ConflictingFlags)));
+    assert!(matches!(
+        action.validate(),
+        Err(ParseError::ConflictingFlags)
+    ));
 }
 
 #[test]
@@ -163,6 +203,7 @@ fn test_parse_error_display() {
 #[test]
 fn test_command_validate_valid_device_path() {
     use std::fs;
+
     use tempfile::tempdir;
 
     let temp_dir = tempdir().unwrap();
@@ -186,7 +227,10 @@ fn test_command_validate_invalid_device_path() {
         device: Some(PathBuf::from("/nonexistent/path")),
     };
 
-    assert!(matches!(command.validate(), Err(ParseError::InvalidDevicePath { .. })));
+    assert!(matches!(
+        command.validate(),
+        Err(ParseError::InvalidDevicePath { .. })
+    ));
 }
 
 #[test]
@@ -220,7 +264,10 @@ fn test_edge_case_absolutes() {
     assert_eq!("0".parse::<Value>().unwrap(), Value::Absolute(0));
 
     // Test max u32
-    assert_eq!("4294967295".parse::<Value>().unwrap(), Value::Absolute(u32::MAX));
+    assert_eq!(
+        "4294967295".parse::<Value>().unwrap(),
+        Value::Absolute(u32::MAX)
+    );
 
     // Test overflow
     assert!("4294967296".parse::<Value>().is_err());
@@ -229,11 +276,20 @@ fn test_edge_case_absolutes() {
 #[test]
 fn test_edge_case_durations() {
     // Very small duration
-    assert_eq!("1ms".parse::<DurationWrapper>().unwrap().0, Duration::from_millis(1));
+    assert_eq!(
+        "1ms".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_millis(1)
+    );
 
     // Large duration
-    assert_eq!("3600s".parse::<DurationWrapper>().unwrap().0, Duration::from_secs(3600));
+    assert_eq!(
+        "3600s".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_secs(3600)
+    );
 
     // Fractional milliseconds
-    assert_eq!("0.001s".parse::<DurationWrapper>().unwrap().0, Duration::from_millis(1));
+    assert_eq!(
+        "0.001s".parse::<DurationWrapper>().unwrap().0,
+        Duration::from_millis(1)
+    );
 }
