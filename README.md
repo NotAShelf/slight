@@ -2,7 +2,7 @@
 
 [spikespaz/slight]: https://github.com/spikespaz/slight
 
-Smooth Light -- Backlight and LED device control for Linux. Essentially a
+Smooth Light  Backlight and LED device control for Linux. Essentially a
 reimplementation of `brightnessctl` & `light`, forked from [spikespaz/slight].
 
 ## Motive
@@ -28,9 +28,9 @@ I'm going to explain this one later, maybe in a blog post. Though the reason
 I've elected to _fork_ instead of writing something from scratch is that I've
 noticed I agree with [@spikespaz](https://github.com/spikespaz) on some of the
 reason Slight exists, and I would like to continue the project instead of
-starting from scratch just to reinvent the same devices.
+starting from scratch just to reinvent the same wheels.
 
-## Advantages
+## Features
 
 - [x] Interpolate brightness adjustments over a duration of time
 - [x] Conditionally adjust brightness only if it is currently above or below the
@@ -42,6 +42,12 @@ starting from scratch just to reinvent the same devices.
       multiple.
 - [ ] Define custom percentage curves so that brightness does not adjust
       linearly, but rather according to your eye's perception.
+- [ ] Brightness scheduling (e.g., time-based automatic adjustments)
+- [ ] Device profiles for saving and restoring brightness settings
+- [ ] Support for keyboard backlight control
+- [ ] JSON output mode for scripting integration
+- [ ] Plugin system for custom brightness curves and integrations
+- [ ] Support for ambient light sensors for automatic adjustment
 
 [gammastep]: https://gitlab.com/chinstrap/gammastep
 [redshift]: http://jonls.dk/redshift/
