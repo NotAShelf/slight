@@ -2,7 +2,7 @@ mod cli;
 mod device;
 mod discovery;
 
-use std::{any::Any, path::Path, process, sync::OnceLock, time::Duration};
+use std::{path::Path, process, sync::OnceLock, time::Duration};
 
 use serde::Serialize;
 use serde_json;
@@ -43,6 +43,49 @@ struct DeviceInfo {
   actual_brightness: Option<u32>,
   #[serde(skip_serializing_if = "Option::is_none")]
   device_type:       Option<String>,
+}
+
+fn build_device_info(
+  device: &dyn Brightness,
+  include_percent: bool,
+) -> DeviceInfo {
+  let brightness = device.brightness().unwrap_or(0);
+  let max_brightness = device.max_brightness().unwrap_or(1);
+  let percent = if include_percent {
+    Some(((brightness as f32 / max_brightness as f32) * 100.0).round() as u32)
+  } else {
+    None
+  };
+
+  let mut info = DeviceInfo {
+    name: device.device_name().to_string(),
+    path: device.device_path().to_string_lossy().to_string(),
+    brightness,
+    max_brightness,
+    percent,
+    bl_power: None,
+    actual_brightness: None,
+    device_type: None,
+  };
+
+  if let Some(backlight_device) =
+    device.as_any().downcast_ref::<BacklightDevice>()
+  {
+    info.bl_power = Some(format!(
+      "{}",
+      backlight_device.bl_power().unwrap_or(PowerState::Unblank)
+    ));
+    info.actual_brightness =
+      Some(backlight_device.actual_brightness().unwrap_or(brightness));
+    info.device_type = Some(format!(
+      "{}",
+      backlight_device
+        .device_type()
+        .unwrap_or(DeviceType::Platform)
+    ));
+  }
+
+  info
 }
 
 fn main() {
@@ -115,39 +158,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
       let max = device.max_brightness()?;
 
       if json {
-        let mut info = DeviceInfo {
-          name:              device.device_name().to_string(),
-          path:              device.device_path().to_string_lossy().to_string(),
-          brightness:        actual,
-          max_brightness:    max,
-          percent:           if percent {
-            Some(((actual as f32 / max as f32) * 100.0).round() as u32)
-          } else {
-            None
-          },
-          bl_power:          None,
-          actual_brightness: None,
-          device_type:       None,
-        };
-
-        // If it's a BacklightDevice, add more fields
-        if let Some(backlight_device) =
-          device.as_ref().as_any().downcast_ref::<BacklightDevice>()
-        {
-          info.bl_power = Some(format!(
-            "{}",
-            backlight_device.bl_power().unwrap_or(PowerState::Unblank)
-          ));
-          info.actual_brightness =
-            Some(backlight_device.actual_brightness().unwrap_or(actual));
-          info.device_type = Some(format!(
-            "{}",
-            backlight_device
-              .device_type()
-              .unwrap_or(DeviceType::Platform)
-          ));
-        }
-
+        let info = build_device_info(&*device, percent);
         println!("{}", serde_json::to_string(&info).unwrap());
       } else {
         if percent {
@@ -193,41 +204,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
       // Output JSON if requested
       if json {
-        let final_brightness = device.brightness()?;
-        let max = device.max_brightness()?;
-        let mut info = DeviceInfo {
-          name:              device.device_name().to_string(),
-          path:              device.device_path().to_string_lossy().to_string(),
-          brightness:        final_brightness,
-          max_brightness:    max,
-          percent:           Some(
-            ((final_brightness as f32 / max as f32) * 100.0).round() as u32,
-          ),
-          bl_power:          None,
-          actual_brightness: None,
-          device_type:       None,
-        };
-
-        if let Some(backlight_device) =
-          device.as_ref().as_any().downcast_ref::<BacklightDevice>()
-        {
-          info.bl_power = Some(format!(
-            "{}",
-            backlight_device.bl_power().unwrap_or(PowerState::Unblank)
-          ));
-          info.actual_brightness = Some(
-            backlight_device
-              .actual_brightness()
-              .unwrap_or(final_brightness),
-          );
-          info.device_type = Some(format!(
-            "{}",
-            backlight_device
-              .device_type()
-              .unwrap_or(DeviceType::Platform)
-          ));
-        }
-
+        let info = build_device_info(&*device, true);
         println!("{}", serde_json::to_string(&info).unwrap());
       }
     },
@@ -250,41 +227,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
       // Output JSON if requested
       if json {
-        let final_brightness = device.brightness()?;
-        let max = device.max_brightness()?;
-        let mut info = DeviceInfo {
-          name:              device.device_name().to_string(),
-          path:              device.device_path().to_string_lossy().to_string(),
-          brightness:        final_brightness,
-          max_brightness:    max,
-          percent:           Some(
-            ((final_brightness as f32 / max as f32) * 100.0).round() as u32,
-          ),
-          bl_power:          None,
-          actual_brightness: None,
-          device_type:       None,
-        };
-
-        if let Some(backlight_device) =
-          device.as_ref().as_any().downcast_ref::<BacklightDevice>()
-        {
-          info.bl_power = Some(format!(
-            "{}",
-            backlight_device.bl_power().unwrap_or(PowerState::Unblank)
-          ));
-          info.actual_brightness = Some(
-            backlight_device
-              .actual_brightness()
-              .unwrap_or(final_brightness),
-          );
-          info.device_type = Some(format!(
-            "{}",
-            backlight_device
-              .device_type()
-              .unwrap_or(DeviceType::Platform)
-          ));
-        }
-
+        let info = build_device_info(&*device, true);
         println!("{}", serde_json::to_string(&info).unwrap());
       }
     },
@@ -307,41 +250,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
       // Output JSON if requested
       if json {
-        let final_brightness = device.brightness()?;
-        let max = device.max_brightness()?;
-        let mut info = DeviceInfo {
-          name:              device.device_name().to_string(),
-          path:              device.device_path().to_string_lossy().to_string(),
-          brightness:        final_brightness,
-          max_brightness:    max,
-          percent:           Some(
-            ((final_brightness as f32 / max as f32) * 100.0).round() as u32,
-          ),
-          bl_power:          None,
-          actual_brightness: None,
-          device_type:       None,
-        };
-
-        if let Some(backlight_device) =
-          device.as_ref().as_any().downcast_ref::<BacklightDevice>()
-        {
-          info.bl_power = Some(format!(
-            "{}",
-            backlight_device.bl_power().unwrap_or(PowerState::Unblank)
-          ));
-          info.actual_brightness = Some(
-            backlight_device
-              .actual_brightness()
-              .unwrap_or(final_brightness),
-          );
-          info.device_type = Some(format!(
-            "{}",
-            backlight_device
-              .device_type()
-              .unwrap_or(DeviceType::Platform)
-          ));
-        }
-
+        let info = build_device_info(&*device, true);
         println!("{}", serde_json::to_string(&info).unwrap());
       }
     },
