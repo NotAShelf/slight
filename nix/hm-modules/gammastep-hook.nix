@@ -1,10 +1,15 @@
-{ self,
-# Will be used in the path of the script in `~/.config`,
-# as the name of the script in `/nix/store`, and as part of the path
-# to the options. See `cfg` below.
-programName, }:
-{ config, pkgs, lib, ... }:
-let
+{
+  self,
+  # Will be used in the path of the script in `~/.config`,
+  # as the name of the script in `/nix/store`, and as part of the path
+  # to the options. See `cfg` below.
+  programName,
+}: {
+  config,
+  pkgs,
+  lib,
+  ...
+}: let
   inherit (lib) types;
   cfg = config.services.${programName}.slight.brightnessHook;
   flakePackages = self.packages.${pkgs.stdenv.hostPlatform.system};
@@ -30,7 +35,7 @@ in {
   in {
     services.${programName}.slight.brightnessHook = {
       enable = lib.mkEnableOption "${programName} brightness hook for slight";
-      slightPackage = lib.mkPackageOption flakePackages "slight" { };
+      slightPackage = lib.mkPackageOption flakePackages "slight" {};
       brightness.day = mkBrightnessOption 85 "day";
       brightness.transition = mkBrightnessOption 55 "transition period";
       brightness.night = mkBrightnessOption 25 "night";
@@ -101,12 +106,13 @@ in {
         esac
       fi
     '');
-  in lib.mkIf cfg.enable {
-    # Gammastep and redshift use the same path, and have the same hook API.
-    xdg.configFile."${programName}/hooks/brightness.sh" = {
-      executable = true;
-      # <https://wiki.archlinux.org/title/redshift#Use_real_screen_brightness>
-      source = hookScript.outPath;
+  in
+    lib.mkIf cfg.enable {
+      # Gammastep and redshift use the same path, and have the same hook API.
+      xdg.configFile."${programName}/hooks/brightness.sh" = {
+        executable = true;
+        # <https://wiki.archlinux.org/title/redshift#Use_real_screen_brightness>
+        source = hookScript.outPath;
+      };
     };
-  };
 }

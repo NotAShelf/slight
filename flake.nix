@@ -1,43 +1,38 @@
 {
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    systems.url = "github:nix-systems/default-linux";
-    bird-nix-lib.url = "github:spikespaz/bird-nix-lib";
-    nixfmt.url = "github:serokell/nixfmt";
-  };
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs?ref=nixos-unstable";
 
-  outputs = { self, nixpkgs, bird-nix-lib, systems, nixfmt }:
-    let
-      lib = nixpkgs.lib.extend (bird-nix-lib.lib.overlay);
-      eachSystem = lib.genAttrs (import systems);
-      pkgsFor = eachSystem (system: import nixpkgs { localSystem = system; });
-    in {
-      overlays = {
-        default = final: _: {
-          slight = final.callPackage (import ./nix/default.nix) {
-            sourceRoot = self.outPath;
-            platforms = import systems;
-            inherit lib;
-          };
-        };
-      };
-
-      packages = eachSystem (system: {
-        default = self.packages.${system}.slight;
-        slight = (self.overlays.default pkgsFor.${system} null).slight;
+  outputs = {
+    self,
+    nixpkgs,
+    ...
+  }: let
+    forAllSystems = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-linux"];
+    pkgsForEach = forAllSystems (system:
+      import nixpkgs {
+        localSystem.system = system;
+        overlays = [self.overlays.default];
       });
-
-      homeManagerModules = {
-        gammastep-hook = import ./nix/hm-modules/gammastep-hook.nix {
-          inherit self;
-          programName = "gammastep";
-        };
-        redshift-hook = import ./nix/hm-modules/gammastep-hook.nix {
-          inherit self;
-          programName = "redshift";
-        };
+  in {
+    overlays = {
+      slight = final: _: {
+        slight = final.callPackage ./nix/package.nix {};
       };
-
-      formatter = eachSystem (system: nixfmt.packages.${system}.default);
+      default = self.overlays.slight;
     };
+
+    packages =
+      nixpkgs.lib.mapAttrs (system: pkgs: {
+        inherit (pkgs) slight;
+        default = self.packages.${system}.slight;
+      })
+      pkgsForEach;
+
+    devShells =
+      nixpkgs.lib.mapAttrs (system: pkgs: {
+        default = pkgs.callPackage ./nix/shell.nix {};
+      })
+      pkgsForEach;
+
+    formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
+  };
 }
