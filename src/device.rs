@@ -1,11 +1,11 @@
 use std::{
+  cell::OnceCell,
   fmt,
   fs::{File, OpenOptions},
   io::{Read, Seek, Write},
   path::{Path, PathBuf},
 };
 
-use once_cell::unsync::OnceCell;
 use strum::EnumString;
 use thiserror::Error;
 
@@ -309,9 +309,11 @@ impl BacklightDevice {
 
 macro_rules! device_file {
   ($self:ident, $field:ident, $subpath:literal, $write:literal) => {
-    $self.$field.get_or_try_init(|| {
+    if let Some(file) = $self.$field.get() {
+      Ok(file)
+    } else {
       let file_path = $self.path.join($subpath);
-      OpenOptions::new()
+      let file = OpenOptions::new()
         .read(true)
         .write($write)
         .open(&file_path)
@@ -325,8 +327,9 @@ macro_rules! device_file {
             },
             _ => DeviceError::io_error(&$self.path, e),
           }
-        })
-    })
+        })?;
+      Ok($self.$field.get_or_init(|| file))
+    }
   };
 }
 
@@ -450,16 +453,17 @@ impl Brightness for LedDevice {
   }
 
   fn max_brightness(&self) -> DeviceResult<u32> {
-    self
-      .max_brightness
-      .get_or_try_init(|| {
-        read_device_file_u32(
-          &self.path,
-          &self.path.join("max_brightness"),
-          "max_brightness",
-        )
-      })
-      .copied()
+    let val = if let Some(val) = self.max_brightness.get() {
+      *val
+    } else {
+      let val = read_device_file_u32(
+        &self.path,
+        &self.path.join("max_brightness"),
+        "max_brightness",
+      )?;
+      *self.max_brightness.get_or_init(|| val)
+    };
+    Ok(val)
   }
 
   fn device_name(&self) -> &str {
@@ -525,16 +529,17 @@ impl Brightness for BacklightDevice {
   }
 
   fn max_brightness(&self) -> DeviceResult<u32> {
-    self
-      .max_brightness
-      .get_or_try_init(|| {
-        read_device_file_u32(
-          &self.path,
-          &self.path.join("max_brightness"),
-          "max_brightness",
-        )
-      })
-      .copied()
+    let val = if let Some(val) = self.max_brightness.get() {
+      *val
+    } else {
+      let val = read_device_file_u32(
+        &self.path,
+        &self.path.join("max_brightness"),
+        "max_brightness",
+      )?;
+      *self.max_brightness.get_or_init(|| val)
+    };
+    Ok(val)
   }
 
   fn device_name(&self) -> &str {
@@ -628,16 +633,17 @@ impl Backlight for BacklightDevice {
   }
 
   fn device_type(&self) -> DeviceResult<DeviceType> {
-    self
-      .device_type
-      .get_or_try_init(|| {
-        let type_str =
-          read_device_file_string(&self.path, &self.path.join("type"), "type")?;
-        type_str.parse().map_err(|_| {
-          DeviceError::unsupported_device_type(&self.path, &type_str)
-        })
-      })
-      .copied()
+    let val = if let Some(val) = self.device_type.get() {
+      *val
+    } else {
+      let type_str =
+        read_device_file_string(&self.path, &self.path.join("type"), "type")?;
+      let val = type_str.parse().map_err(|_| {
+        DeviceError::unsupported_device_type(&self.path, &type_str)
+      })?;
+      *self.device_type.get_or_init(|| val)
+    };
+    Ok(val)
   }
 }
 

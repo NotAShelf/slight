@@ -2,9 +2,7 @@ mod cli;
 mod device;
 mod discovery;
 
-use std::{path::Path, process, time::Duration};
-
-use once_cell::unsync::Lazy;
+use std::{path::Path, process, sync::OnceLock, time::Duration};
 
 use crate::{
   cli::{ActionList, SlightCommand, Value},
@@ -41,7 +39,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     return Err(Box::new(e));
   }
 
-  let found_devices = Lazy::<Vec<DeviceDetail>>::new(find_devices);
+  static FOUND_DEVICES: OnceLock<Vec<DeviceDetail>> = OnceLock::new();
+  let found_devices = FOUND_DEVICES.get_or_init(find_devices);
 
   fn default_device(
     found: &[DeviceDetail],

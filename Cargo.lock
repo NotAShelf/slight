@@ -208,7 +208,6 @@ version = "0.1.1"
 dependencies = [
  "argh",
  "derive_more",
- "once_cell",
  "strum",
  "tempfile",
  "thiserror",
