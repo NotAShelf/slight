@@ -81,6 +81,9 @@ pub struct ActionList {
   /// list devices as full paths (not names)
   #[argh(switch, short = 'P')]
   pub paths: bool,
+  /// output in JSON format
+  #[argh(switch, short = 'j')]
+  pub json:  bool,
 }
 
 /// get the current brightness value
@@ -90,6 +93,9 @@ pub struct ActionGet {
   /// show the value as a percentage
   #[argh(switch, short = 'p')]
   pub percent: bool,
+  /// output in JSON format
+  #[argh(switch, short = 'j')]
+  pub json:    bool,
 }
 
 /// set the brightness value
@@ -109,6 +115,9 @@ pub struct ActionSet {
   /// 2.5s)
   #[argh(option, short = 't')]
   pub duration: Option<DurationWrapper>,
+  /// output in JSON format
+  #[argh(switch, short = 'j')]
+  pub json:     bool,
 }
 
 impl ActionSet {
@@ -131,6 +140,9 @@ pub struct ActionIncrease {
   /// 2.5s)
   #[argh(option, short = 't')]
   pub duration: Option<DurationWrapper>,
+  /// output in JSON format
+  #[argh(switch, short = 'j')]
+  pub json:     bool,
 }
 
 impl ActionIncrease {
@@ -150,6 +162,9 @@ pub struct ActionDecrease {
   /// 2.5s)
   #[argh(option, short = 't')]
   pub duration: Option<DurationWrapper>,
+  /// output in JSON format
+  #[argh(switch, short = 'j')]
+  pub json:     bool,
 }
 
 impl ActionDecrease {

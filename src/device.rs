@@ -192,6 +192,7 @@ pub trait Brightness {
   fn max_brightness(&self) -> DeviceResult<u32>;
   fn device_name(&self) -> &str;
   fn device_path(&self) -> &Path;
+  fn as_any(&self) -> &dyn std::any::Any;
 }
 
 /// This API corresponds to:
@@ -473,6 +474,10 @@ impl Brightness for LedDevice {
   fn device_path(&self) -> &Path {
     &self.path
   }
+
+  fn as_any(&self) -> &dyn std::any::Any {
+    self
+  }
 }
 
 impl Brightness for BacklightDevice {
@@ -548,6 +553,10 @@ impl Brightness for BacklightDevice {
 
   fn device_path(&self) -> &Path {
     &self.path
+  }
+
+  fn as_any(&self) -> &dyn std::any::Any {
+    self
   }
 }
 

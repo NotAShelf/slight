@@ -127,6 +127,7 @@ fn test_action_set_validate_conflicting_flags() {
     increase: true,
     decrease: true,
     duration: None,
+    json:     false,
   };
   assert!(matches!(
     action.validate(),
@@ -141,6 +142,7 @@ fn test_action_set_validate_no_conflict() {
     increase: true,
     decrease: false,
     duration: None,
+    json:     false,
   };
   assert!(action_increase.validate().is_ok());
 
@@ -149,6 +151,7 @@ fn test_action_set_validate_no_conflict() {
     increase: false,
     decrease: true,
     duration: None,
+    json:     false,
   };
   assert!(action_decrease.validate().is_ok());
 
@@ -157,6 +160,7 @@ fn test_action_set_validate_no_conflict() {
     increase: false,
     decrease: false,
     duration: None,
+    json:     false,
   };
   assert!(action_neither.validate().is_ok());
 }
@@ -166,6 +170,7 @@ fn test_action_increase_validate() {
   let action = ActionIncrease {
     amount:   Value::Percent(0.1),
     duration: None,
+    json:     false,
   };
   assert!(action.validate().is_ok());
 }
@@ -175,6 +180,7 @@ fn test_action_decrease_validate() {
   let action = ActionDecrease {
     amount:   Value::Percent(0.1),
     duration: None,
+    json:     false,
   };
   assert!(action.validate().is_ok());
 }
@@ -213,7 +219,10 @@ fn test_command_validate_valid_device_path() {
   fs::create_dir(&device_path).unwrap();
 
   let command = SlightCommand {
-    command: Action::List(ActionList { paths: false }),
+    command: Action::List(ActionList {
+      paths: false,
+      json:  false,
+    }),
     verbose: false,
     device:  Some(device_path),
   };
@@ -224,7 +233,10 @@ fn test_command_validate_valid_device_path() {
 #[test]
 fn test_command_validate_invalid_device_path() {
   let command = SlightCommand {
-    command: Action::List(ActionList { paths: false }),
+    command: Action::List(ActionList {
+      paths: false,
+      json:  false,
+    }),
     verbose: false,
     device:  Some(PathBuf::from("/nonexistent/path")),
   };
@@ -238,7 +250,10 @@ fn test_command_validate_invalid_device_path() {
 #[test]
 fn test_command_validate_no_device_path() {
   let command = SlightCommand {
-    command: Action::List(ActionList { paths: false }),
+    command: Action::List(ActionList {
+      paths: false,
+      json:  false,
+    }),
     verbose: false,
     device:  None,
   };

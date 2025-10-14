@@ -8,12 +8,13 @@ license     = "MIT"
 keywords    = [ "backlight", "brightness" ]
 categories  = [ "command-line-utilities" ]
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
- [dependencies]
- argh        = "0.1.13"
- derive_more = { features = [ "full" ], version = "2.0.1" }
- strum       = { features = [ "derive" ], version = "0.27.2" }
- thiserror   = "2.0.17"
+[dependencies]
+argh        = "0.1.13"
+derive_more = { features = [ "full" ], version = "2.0.1" }
+serde       = { features = [ "derive" ], version = "1.0.228" }
+serde_json  = "1.0.145"
+strum       = { features = [ "derive" ], version = "0.27.2" }
+thiserror   = "2.0.17"
 
 [dev-dependencies]
 tempfile = "3.23"
