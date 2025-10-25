@@ -1,31 +1,30 @@
 {
-  # Must be provided in `callPackage` for accuracy.
-  sourceRoot ? ./..,
-  platforms ? ["x86_64-linux"],
-  #
   lib,
   rustPlatform,
   coreutils,
   #
 }: let
-  manifest = lib.importTOML "${sourceRoot}/Cargo.toml";
+  manifest = lib.importTOML ../Cargo.toml;
+  fs = lib.fileset;
 in
   rustPlatform.buildRustPackage {
     pname = manifest.package.name;
     version = manifest.package.version;
-    src = lib.cleanSourceWith {
-      src = sourceRoot;
-      filter = lib.mkSourceFilter sourceRoot [
-        lib.defaultSourceFilter
-        lib.rustSourceFilter
+
+    src = fs.toSource {
+      root = ../.;
+      fileset = fs.unions [
+        (fs.fileFilter (file: builtins.any file.hasExt ["rs"]) ../src)
+        ../Cargo.lock
+        ../Cargo.toml
       ];
     };
-    cargoLock.lockFile = "${sourceRoot}/Cargo.lock";
+    cargoLock.lockFile = ../Cargo.lock;
 
     postPatch = ''
       substituteInPlace 90-backlight.rules \
-        --replace '/bin/chgrp' '${coreutils}/bin/chgrp' \
-        --replace '/bin/chmod' '${coreutils}/bin/chmod'
+        --replace-fail '/bin/chgrp' '${coreutils}/bin/chgrp' \
+        --replace-fail '/bin/chmod' '${coreutils}/bin/chmod'
     '';
 
     postInstall = ''
@@ -35,8 +34,8 @@ in
     meta = {
       inherit (manifest.package) description homepage;
       license = lib.licenses.mit;
-      maintainers = [lib.maintainers.spikespaz];
-      inherit platforms;
-      mainProgram = manifest.package.name;
+      maintainers = [lib.maintainers.NotAShelf];
+      platforms = ["x86_64-linux" "aarch64-linux"];
+      mainProgram = "slight";
     };
   }
